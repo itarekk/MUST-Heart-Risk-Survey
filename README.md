@@ -4,7 +4,7 @@ An interactive Power BI dashboard exploring self-reported heart problems and eve
 
 ## About the data
 
-- The survey started with 729 raw responses. 36 invalid test entries and duplicate submissions were removed, leaving 693 responses in the model.
+- The survey started with 729 raw responses. 36 invalid entries (for example errors in age and weight) were removed, leaving 693 responses in the model.
 - Participants: respondents at one university in Egypt. No further breakdown by role is given.
 - Ages: 88 of the 693 respondents are in the under-18 group, 587 are aged 18-24, 17 are aged 25-34 and 1 is aged 45-47.
 - Consent: according to the author, all respondents consented to take part, including the under-18 group.
@@ -39,7 +39,7 @@ The first KPI card shows the self-reported heart-problem rate, based on the "do 
 - Data_Cleaning.md
 - Dashboard page images (JPG), aggregate views only
 
-No survey data is published: no respondent-level rows, no data files and no Power BI file. 88 of 693 respondents are in the under-18 group, so the dataset stays private.
+No survey data is published: no respondent-level rows, no data files and no Power BI file. Respondents include students and staff; 88 of the 693 are in the under-18 age group, so the dataset stays private.
 
 ## Tools
 
