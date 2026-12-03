@@ -12,7 +12,7 @@ How the survey data was prepared before it entered the model. No respondent-leve
 
 The 36 rows were removed before the file was loaded into Power Query. The Power Query steps below do not remove any rows (the two filter steps keep every row), and the model holds 693 rows with IDs 1 to 693.
 
-Reason for removal: invalid entries (test-like or missing values and duplicate submissions). The count per reason is not recorded.
+Reason for removal: invalid entries (errors in age and weight). The count per reason is not recorded.
 
 ## Power Query steps (table `DATA TEST`)
 
