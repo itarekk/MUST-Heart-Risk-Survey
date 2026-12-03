@@ -1,6 +1,6 @@
 # DAX Measures
 
-All 18 measures in the report, copied from the Power BI model. The KPI card measures return HTML for the HTML Content visual.
+Measures in the report, copied from the Power BI model, followed by the calculated columns. The KPI card measures return HTML for the HTML Content visual.
 
 ## High Risk %
 
@@ -65,19 +65,24 @@ DIVIDE(
 )
 ```
 
-## Water_Intake_Category
+## Water groups (no longer a measure)
 
-```dax
-VAR Water = SELECTEDVALUE('DATA TEST'[AVG_Daily_Water_intake])
-RETURN
-SWITCH(
-    TRUE(),
-    Water < 1, "< 1L",
-    Water <= 1.5, "1 - 1.5L",
-    Water <= 2.5, "1.5 - 2.5L",
-    "> 2.5L"
-)
+The old `Water_Intake_Category` measure is outdated and is not documented here any more. It had a bug: in DAX, `BLANK() < 1` evaluates to TRUE, so respondents who did not answer the water question were counted as "< 1L".
+
+Water groups are now a column, `AVG_water_intake`, created in Power Query. Groups: 0.5-1 L, 1-2 L, 2-3 L, 3+ L and Unknown. Unanswered water intake stays in Unknown, separate from the real groups. The group counts add up to 693 (117 + 227 + 133 + 58 + 158).
+
+Power Query step (from the model):
+
+```m
+each if [AVG_Daily_Water_intake] = null then "Unknown"
+else if [AVG_Daily_Water_intake] = 0.75 then "0.5-1 L"
+else if [AVG_Daily_Water_intake] = 1.5 then "1-2 L"
+else if [AVG_Daily_Water_intake] = 2.5 then "2-3 L"
+else if [AVG_Daily_Water_intake] = 3 then "3+ L"
+else "Review"
 ```
+
+`AVG_Daily_Water_intake` holds the midpoint of each answer band (0.75, 1.5, 2.5, 3); a blank answer stays null.
 
 ## Heart Cases
 
@@ -159,3 +164,65 @@ RETURN
 <div style='" & card & "'><div style='font-size:26px;font-weight:bold'>" & FORMAT([Family_Heart_History_Percentage], "0.00%") & "</div><div style='font-size:12px'>Family heart history %</div></div>
 </div>"
 ```
+
+## Heart_Risk_Level (calculated column)
+
+An exploratory index, not a medical score. It is a column on `DATA TEST` that adds up six yes/no flags for each respondent and turns the total into Low, Medium or High.
+
+```dax
+VAR SaltRisk =
+    IF('DATA TEST'[AVG_Daily_Salt_intake] > 1.5, 1, 0)
+VAR WaterRisk =
+    IF(
+        NOT ISBLANK('DATA TEST'[AVG_Daily_Water_intake])
+            && 'DATA TEST'[AVG_Daily_Water_intake] < 2,
+        1, 0
+    )
+VAR EnergyRisk =
+    IF('DATA TEST'[Energy drinks per day ?] > 1, 1, 0)
+VAR SleepRisk =
+    IF('DATA TEST'[Sleep hours] < 6, 1, 0)
+VAR ExerciseRisk =
+    IF('DATA TEST'[Do you exercise ?] = "No", 1, 0)
+VAR FamilyHistoryRisk =
+    IF(
+        'DATA TEST'[Family heart history ?] = "Yes"
+        || 'DATA TEST'[Fammily blood pressure history ?] = "Yes",
+        1,
+        0
+    )
+VAR TotalRisk =
+    SaltRisk + WaterRisk + EnergyRisk + SleepRisk +
+    ExerciseRisk + FamilyHistoryRisk
+RETURN
+    SWITCH(
+        TRUE(),
+        TotalRisk <= 2, "Low",
+        TotalRisk <= 4, "Medium",
+        "High"
+    )
+```
+
+Flags (1 point each):
+
+| Flag | Gets a point when |
+|---|---|
+| Salt | the salt-intake value is above 1.5 (the answer bands are stored as 0.5, 3, 6 and 7, so every band except the lowest scores) |
+| Water | water intake is answered and below 2 L (the 0.5-1 L and 1-2 L groups) |
+| Energy drinks | more than 1 energy drink per day |
+| Sleep | less than 6 hours of sleep |
+| Exercise | the respondent does not exercise |
+| Family history | a family history of heart disease or of high blood pressure is reported |
+
+Levels: Low = 0-2 points, Medium = 3-4 points, High = 5-6 points.
+
+Design decisions:
+- There is no sugar flag. The sugar column was removed.
+- The self-reported heart-problem answer is not part of the index, so the index does not use the outcome it is compared with.
+- A blank water answer earns no risk point.
+- An "I don't know" family-history answer earns no point.
+
+## Other calculated columns
+
+- `Age_Group`: under 18, 18-24, 25-34, 35-44, 45-47 (anything above 47 would be "Unknown").
+- `Weight_Group` and `Weight_Order`: Under 60 kg, 60-74 kg, 75-89 kg, 90+ kg, with a sort order 1-4.
