@@ -14,7 +14,7 @@ Star schema: one fact table (`DATA TEST`, 693 rows) and four dimension tables (`
 
 ## DAX measures
 
-18 measures, including total respondents, heart cases, self-reported heart problem %, high-risk %, no-exercise %, family-history %, low-sleep %, averages, and HTML measures for the custom KPI cards. See [DAX_Measures.md](DAX_Measures.md).
+18 measures, including total respondents, heart cases, Heart Disease % (self-reported), high-risk %, no-exercise %, family-history %, low-sleep %, averages, and HTML measures for the custom KPI cards. See [DAX_Measures.md](DAX_Measures.md).
 
 ## Dashboard pages
 
@@ -25,6 +25,8 @@ Star schema: one fact table (`DATA TEST`, 693 rows) and four dimension tables (`
 5. [Blood pressure, smoking belief, steps and water](images/05-habits.jpg)
 
 ![Dashboard KPIs](images/03-kpis.jpg)
+
+The first KPI card is labelled "Heart Disease %". It is based on the self-reported "do you have a heart problem?" question.
 
 ## What's in this repo
 
